@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blind Chess Trainer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2b2622">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chess Trainer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Board and pieces follow the Lichess brown theme with the cburnett set (Colin M.L. Burnett, GPLv2+).
+   VOICE: calm club-room coach, quiet while you play, frank afterwards
+   IDEA: a tournament board with a sealed scoresheet opened only at the end
+   PICTURE: the live board itself, large, top of the page
+   COLOUR and TYPE: maple and walnut squares, white ground, cobalt accent; Archivo + Inter
+   LAYOUT: board left, position list and controls right; stacks under 820px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14161b);--ink:light-dark(#1b1c20,#eceef2);--mut:light-dark(#5d6170,#a3a8b5);--line:light-dark(#e3e4ea,#2a2e37);--card:light-dark(#f5f6f9,#1c1f26);--lt:#ecd9b6;--dk:#a97c50;--acc:light-dark(#2346d6,#7d97ff);--bad:light-dark(#c2311c,#ff8a73);--good:light-dark(#18794e,#5fd49a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,40px);font-weight:800}
+h2{font-size:20px;font-weight:800;margin:22px 0 10px}
+h3{font-size:16px;font-weight:800;margin:16px 0 6px}
+.hero{background:#2b2622;color:#f4efe8;padding:clamp(28px,5vw,56px) max(4vw,16px)}
+.heroin{max-width:1240px;margin:auto}.hero h1{font-size:clamp(32px,5vw,52px)}.hero p{color:#d6cdbf;max-width:66ch;margin:10px 0 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:20px;padding:28px max(4vw,16px) 56px;max-width:1240px;margin:auto}
+.card{display:flex;flex-direction:column;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0;overflow:hidden;color:var(--ink);font:inherit;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.15)}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+.card .cb{padding:14px 16px 16px}.card b{font:800 20px/1.15 Archivo,sans-serif;display:block}
+.card span{display:block;color:var(--mut);font-size:14px;margin-top:4px}
+.card em{font-style:normal;font-weight:600;font-size:13px;color:var(--acc);display:block;margin-top:8px}
+.mini{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;width:100%}
+.mini i{position:relative;aspect-ratio:1}.mini i.l{background:#f0d9b5}.mini i.d{background:#b58863}.mini svg{position:absolute;inset:0;width:100%;height:100%}
+.top{padding:24px max(4vw,16px) 8px;max-width:1240px;margin:auto}
+#back{margin-bottom:14px}.top p{margin:6px 0 0;color:var(--mut);max-width:68ch}
+.wrap{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:clamp(20px,3vw,40px);padding:16px max(4vw,16px) 48px;max-width:1240px;margin:auto;align-items:start}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.board{container-type:inline-size;position:relative;width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);box-shadow:0 2px 3px rgba(0,0,0,.3),0 3px 12px rgba(0,0,0,.25);touch-action:none}
+.sq{position:relative;display:block;cursor:pointer;user-select:none;border:0;padding:0;font:inherit;aspect-ratio:1}
+.sq.l{background:#f0d9b5}.sq.d{background:#b58863}
+.sq.last{background-image:linear-gradient(rgba(155,199,0,.41),rgba(155,199,0,.41))}
+.sq.sel{background-image:linear-gradient(rgba(20,85,30,.5),rgba(20,85,30,.5))}
+.sq.tgt{background-image:radial-gradient(rgba(20,85,30,.5) 19%,rgba(0,0,0,0) 20%)}
+.sq.tgt.cap{background-image:radial-gradient(transparent 0%,transparent 79%,rgba(20,85,30,.3) 80%)}
+.sq.tgt:hover{background-image:linear-gradient(rgba(20,85,30,.3),rgba(20,85,30,.3))}
+.sq.chk{background-image:radial-gradient(ellipse at center,rgba(255,0,0,1) 0%,rgba(231,0,0,1) 25%,rgba(169,0,0,0) 89%,rgba(158,0,0,0) 100%)}
+.sq:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.pc{position:absolute;inset:0;pointer-events:none}.pc svg{width:100%;height:100%;display:block}
+.pc.drag{opacity:.3}
+.ghost{position:fixed;pointer-events:none;z-index:9;width:var(--sz);height:var(--sz);transform:translate(-50%,-50%) scale(1.1)}.ghost svg{width:100%;height:100%}
+.co{position:absolute;font:600 max(9px,2.1cqw)/1 Inter,sans-serif;pointer-events:none}
+.co.f{left:3px;bottom:2px}.co.r{right:3px;top:2px}
+.sq.l .co{color:#b58863}.sq.d .co{color:#f0d9b5}
+.status{margin-top:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:600}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--acc);flex:none}
+.dot.busy{animation:p 1s infinite}@keyframes p{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.dot.busy{animation:none}}
+.brief{color:var(--mut);margin:6px 0 0}
+.list{display:grid;gap:8px}
+.it{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-height:44px;color:var(--ink);font:inherit;cursor:pointer}
+.it b{display:block;font-family:Archivo,sans-serif}
+.it span{color:var(--mut);font-size:14px}
+.it[aria-current=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+button.b{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+button.b.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.rv{margin-top:14px}
+.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.nav button{min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 18px Inter,sans-serif;cursor:pointer}
+.nav button:disabled{opacity:.4;cursor:default}
+.desc{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-height:96px}
+.desc .tag{display:inline-block;font:800 13px/1 Inter,sans-serif;padding:5px 8px;border-radius:5px;margin-right:6px;color:#fff;background:#6b7080}
+.tag.best,.tag.good{background:#4b9a3d}.tag.ok{background:#6b7080}.tag.inacc{background:#c9a400}.tag.mist{background:#e07a10}.tag.blun{background:#c2311c}.tag.opp{background:#3d4a66}
+.desc .ev{font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px;margin-top:6px}
+.ml{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.ml button{min-height:36px;padding:0 9px;border-radius:5px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.ml button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.ml .mk{font-weight:800;margin-left:2px}.mk.inacc{color:#b39200}.mk.mist{color:#e07a10}.mk.blun{color:#c2311c}.ml button.on .mk{color:#fff}
+.lnk{background:none;border:0;padding:0;color:var(--acc);font:inherit;text-decoration:underline;cursor:pointer}
+.deb{margin-top:20px;border-top:2px solid var(--ink);padding-top:14px}
+.deb p{margin:6px 0}
+.big{font:800 22px/1.2 Archivo,sans-serif}
+.neg{color:var(--bad)}.pos{color:var(--good)}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+td,th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<div id="home">
+<header class="hero">
+  <div class="heroin">
+    <h1>Pick your training</h1>
+    <p>Play real positions against the engine's best moves. You get no hints and no evaluation while you play. If you go clearly worse and stay that way for 3 more moves, the game stops and shows you where it slipped.</p>
+  </div>
+</header>
+<main class="cards" id="cards"></main>
+</div>
+<div id="train" hidden>
+<header class="top">
+  <button id="back" class="b">&larr; All training</button>
+  <h1 id="ttl"></h1>
+  <p id="tsub"></p>
+</header>
+<main class="wrap">
+  <section>
+    <div id="board" class="board" role="grid" aria-label="Chess board"></div>
+    <div class="status"><span id="dot" class="dot busy"></span><span id="status">Loading engine…</span></div>
+    <p id="brief" class="brief"></p>
+    <div id="rv" class="rv" hidden>
+      <div class="nav"><button id="nf" aria-label="Start">&#x23EE;&#xFE0E;</button><button id="np" aria-label="Previous move">&#x2039;</button><button id="nn" aria-label="Next move">&#x203A;</button><button id="nl" aria-label="Last move">&#x23ED;&#xFE0E;</button></div>
+      <div id="desc" class="desc" aria-live="polite"></div>
+    </div>
+  </section>
+  <aside>
+    <h2 style="margin-top:0">Pick a position</h2>
+    <div id="list" class="list"></div>
+    <div class="ctl">
+      <button id="restart" class="b">Restart</button>
+      <button id="review" class="b pri">End and review</button>
+      <button id="fen" class="b">Copy FEN</button>
+    </div>
+    <div id="deb" class="deb" hidden></div>
+    <p class="note">The opponent is Stockfish running in your browser (about 1.5 seconds a move). The debrief verdicts are calculated live, not written in advance.</p>
+  </aside>
+</main>
+</div>
+<script src="lib/chess.min.js"></script>
+<script>window.Chess||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"><\/script>')</script>
+<script>
+{
+const S=[
+ {c:'rook-endings',g:'Rook endings',name:'Rooks face off on the d-file',side:'w',fen:'3r4/4kp1p/6p1/p7/8/4P1P1/3RKP1P/8 w - - 0 1',
+  brief:'You are White, to move. Material is level. Play it out.',key:'Rxd8',kl:'trading rooks with Rxd8',
+  lesson:'Black\'s a-pawn is a distant (outside) passed pawn. In a rook ending your rook can sit behind it and hold. In the king-and-pawn ending your king has to run off to stop it, and Black\'s king eats your kingside. Keep the rooks on, and don\'t let Black force the trade with ...Rxd2+ either.'},
+ {c:'rook-endings',g:'Rook endings',name:'Same position, other side',side:'b',fen:'3r4/4kp1p/6p1/p7/8/4P1P1/3RKP1P/8 b - - 0 1',
+  brief:'You are Black, to move. Material is level. Play it out.',key:'Rxd2+',kl:'trading rooks with ...Rxd2+',
+  lesson:'Here the trade is your friend: the outside a-passer drags White\'s king away. The skill is the same, though: before any trade into a pawn ending, count whose king gets there first and who has the decoy pawn.'},
+ {c:'rook-endings',g:'Rook endings',name:'The active black king',side:'w',fen:'8/p4p1p/1p4p1/4k3/3r4/1P4P1/P4P1P/3RK3 w - - 0 1',
+  brief:'You are White, to move. Pawns are symmetrical. Play it out.',key:'Rxd4',kl:'trading rooks with Rxd4',
+  lesson:'With symmetrical pawns the pawn ending comes down to king activity and spare tempi. After Rxd4 Kxd4 Black\'s king is in the centre and yours is on the back rank, so it gets to your pawns first. Rooks soak up king activity; take them off and every tempo counts.'},
+ {c:'taimanov',g:'Taimanov: when to play ...d5',name:'English Attack, after 8.O-O-O',side:'b',moves:'e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nc6 Nc3 Qc7 Be3 a6 Qd2 Nf6 O-O-O',
+  brief:'You are Black, to move. Is ...d5 on yet? Play your move and keep going.',key:'d5',kl:'...d5 right now',
+  lesson:'...d5 is Black\'s main freeing break in the Taimanov. It works when e4 is short of support, when it opens lines towards a king (especially after O-O-O), and when you aren\'t behind in development. It fails when exd5 or e5 leaves you with an isolated pawn or a gap on d6 that White can occupy.'},
+ {c:'taimanov',g:'Taimanov: when to play ...d5',name:'After ...Nc4 and Bxc4',side:'b',moves:'e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nc6 Nc3 Qc7 Be3 a6 Qd2 Nf6 O-O-O Bb4 f3 Na5 Nb3 Nc4 Bxc4 Qxc4 Kb1',
+  brief:'You are Black, to move. White\'s light-squared bishop is gone. Is ...d5 on now?',key:'d5',kl:'...d5 right now',
+  lesson:'Compare this with the 8.O-O-O position. Once White\'s light-squared bishop has been traded, e4 loses a defender and ...d5 often comes with more force. Check what changed: who controls d5, and whether the queen on c4 helps.'},
+ {c:'taimanov',g:'Taimanov: when to play ...d5',name:'Early: 6.Be3, no ...a6 yet',side:'b',moves:'e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nc6 Nc3 Qc7 Be3',
+  brief:'You are Black, to move. Tempting to strike in the centre at once?',key:'d5',kl:'...d5 right now',
+  lesson:'An immediate break before ...a6 and ...Nf6 can run into Nxc6 and Bb5 ideas, or exd5 with pins along the e-file. Get your development done first, then look at ...d5 again.'},
+ {c:'catalan',name:'Open Catalan: winning back c4',side:'w',moves:'d4 Nf6 c4 e6 g3 d5 Bg2 dxc4 Nf3 Be7 O-O O-O',
+  brief:'You are White, to move. Black has taken on c4. Play it out.',key:'Qc2',kl:'Qc2, going after the c4 pawn',
+  lesson:'In the Open Catalan White usually gives the c4 pawn back to Black only for a moment. Qc2 (or Qa4+) wins it back while the g2 bishop keeps pressing on the long diagonal. If you drift, Black gets time for ...b5 and keeps the pawn.'},
+ {c:'catalan',name:'Open Catalan: Black holds with ...b5',side:'w',moves:'d4 Nf6 c4 e6 g3 d5 Bg2 dxc4 Nf3 a6 O-O b5',
+  brief:'You are White, to move. Black is hanging on to c4 with ...b5.',key:'a4',kl:'a4, hitting the b5 pawn',
+  lesson:'When Black supports c4 with ...b5, the pawn chain can be attacked at its base. a4 or Ne5 ideas aim at b5 and the a8-rook along the long diagonal. Material comes back if you hit the chain before Black finishes developing.'},
+ {c:'catalan',name:'Closed Catalan: the e4 break',side:'w',moves:'d4 Nf6 c4 e6 g3 d5 Bg2 Be7 Nf3 O-O O-O Nbd7 Qc2 c6 Nbd2 b6',
+  brief:'You are White, to move. Black has a solid ...c6/...b6 setup. Is e4 on?',key:'e4',kl:'e4 right now',
+  lesson:'In the closed Catalan White\'s main plan is the e4 break, prepared by Qc2 and Nbd2 (or Rd1). Check whether the e4 pawn is sufficiently supported and whether ...dxe4 opens the d-file against you before pushing.'},
+ {c:'colle',name:'Classical Colle: e4 too soon?',side:'w',moves:'d4 d5 Nf3 Nf6 e3 e6 Bd3 c5 c3 Nc6 Nbd2 Bd6 O-O O-O',
+  brief:'You are White, to move. Everything is developed. Do you break with e4 now?',key:'e4',kl:'e4 right now',
+  lesson:'The whole point of the Colle is the e3-e4 break. Timing matters: with ...c5 still tension on d4, e4 can let Black open the c-file or hit d4. Many players prepare it with dxc5 or Re1 / Qe2 first.'},
+ {c:'colle',name:'Classical Colle: after dxc5',side:'w',moves:'d4 d5 Nf3 Nf6 e3 e6 Bd3 c5 c3 Nc6 Nbd2 Bd6 O-O O-O dxc5 Bxc5',
+  brief:'You are White, to move. The c-pawns are gone. Is e4 on now?',key:'e4',kl:'e4 right now',
+  lesson:'Compare this with the previous position. After dxc5 Bxc5 there is no pressure on d4, so e4 gains space with tempo against the knight and opens the b1-h7 diagonal for the d3 bishop.'},
+ {c:'colle',name:'Colle-Zukertort: the e5 outpost',side:'w',moves:'d4 d5 Nf3 Nf6 e3 e6 Bd3 c5 b3 Nc6 O-O Bd6 Bb2 O-O Nbd2 Qe7',
+  brief:'You are White, to move. The b2 bishop and d3 bishop are aimed at the kingside.',key:'Ne5',kl:'Ne5 right now',
+  lesson:'In the Zukertort the knight jumps to e5 and f4 often follows, building a kingside attack backed by the two long-range bishops. Black\'s counter is usually ...cxd4 and pressure on the e5 knight; check whether e5 stays secure.'},
+ {c:'caro-kann',name:'Advance: the ...c5 break',side:'b',moves:'e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2',
+  brief:'You are Black, to move. White has a quiet Short-system setup.',key:'c5',kl:'...c5 right now',
+  lesson:'Against the Advance, Black\'s key lever is ...c5 hitting d4, the base of White\'s chain. Spending an extra tempo on ...c6-c5 is fine because the light-squared bishop is already outside the chain on f5.'},
+ {c:'caro-kann',name:'Advance: after 6.Be3',side:'b',moves:'e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 Be3',
+  brief:'You are Black, to move. White supports d4 with Be3.',key:'cxd4',kl:'...cxd4 right now',
+  lesson:'Once White props d4 up with Be3, resolving the tension with ...cxd4 and developing with ...Ne7-c6 or ...Nc6 is the standard way to fight for e5 and d4. Delaying can let White play c3 or dxc5 on their terms.'},
+ {c:'caro-kann',name:'Exchange: Qb3 hits b7',side:'b',moves:'e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6 Bf4 Bg4 Qb3',
+  brief:'You are Black, to move. White\'s queen is attacking b7.',key:'Qd7',kl:'...Qd7, defending b7',
+  lesson:'In the Exchange Caro, Qb3 is White\'s typical answer to ...Bg4. Grabbing or ignoring is a calculation; ...Qd7 (or ...Na5) keeps the structure. Watch out for ...Qd7 leaving the c-file and e7 less covered.'},
+ {c:'minor-endings',name:'1 Easy: the outside passed pawn',side:'w',fen:'3r4/8/4k3/p2b3p/7P/4KBP1/8/3R4 w - - 0 1',
+  brief:'You are White, to move. Material is level (rook, bishop and two pawns each). Everything on d5 can be swapped off. Play it out.',key:'Rxd5',kl:'Rxd5, starting the full trade-off',
+  lesson:'Trading bishops is fine (1.Bxd5+ Rxd5), but keep the rooks with 2.Rc1. If all the pieces come off, Black\'s a-pawn is an outside passed pawn: it drags your king to the a-file while Black\'s king eats g3 and h4. With rooks on, your rook gets behind the pawn and the position holds.'},
+ {c:'minor-endings',name:'2 Medium: the pawn breakthrough',side:'b',fen:'6r1/ppp5/7k/PPP5/4b3/8/3R2B1/7K b - - 0 1',
+  brief:'You are Black, to move. Material is level and the bishops can be traded with check. Is the pawn ending safe?',key:'Bxg2+',kl:'...Bxg2+, starting the full trade-off',
+  lesson:'After ...Bxg2+ Rxg2 Rxg2 Kxg2 White wins with the breakthrough b6!: ...axb6 c6! bxc6 a6, or ...cxb6 a6! bxa6 c6, and a pawn queens while your king is stuck on the kingside. Play 1...b6! first. After 2.cxb6 cxb6 3.axb6 axb6 the breakthrough is gone and even the full trade-off is a dead draw.'},
+ {c:'minor-endings',name:'3 Medium-hard: the active king',side:'w',fen:'5r2/7p/4k3/3p1n2/3P4/3K2N1/7P/5R2 w - - 0 1',
+  brief:'You are White, to move. The pawns are perfectly symmetrical and everything can be swapped on f5. Play it out.',key:'Rxf5',kl:'Rxf5, starting the full trade-off',
+  lesson:'The symmetry is an illusion. After the trades Black\'s king lands on f5 (5th rank) while yours is on d3 (3rd rank). Black attacks h2 and d4 in turn (...Kg4, ...Kf4, ...Ke4, ...Kxd4) and you can\'t cover both. Take the knight with 1.Nxf5 Rxf5, then keep the rooks with 2.Re1+.'}
+];
+const C=[
+ {id:'rook-endings',name:'Rook endings',side:'Both sides',d:'Trade into the pawn ending, or keep the rooks? Get it wrong and a draw becomes a loss.'},
+ {id:'minor-endings',name:'Rook + minor piece endings',side:'Both sides',d:'Three positions, easy to medium-hard. Trade down to kings and pawns the wrong way and a draw becomes a loss.'},
+ {id:'taimanov',name:'Taimanov Sicilian',side:'Play as Black',d:'When is the ...d5 break on, and when does it just open lines for White?'},
+ {id:'catalan',name:'Catalan',side:'Play as White',d:'Winning back c4 in the Open Catalan and timing the e4 break in the Closed.'},
+ {id:'colle',name:'Colle System',side:'Play as White',d:'The e3-e4 break and the Zukertort Ne5 setup: when to pull the trigger.'},
+ {id:'caro-kann',name:'Caro-Kann',side:'Play as Black',d:'The ...c5 lever against the Advance and holding b7 in the Exchange.'}
+];
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const PW={
+k:c=>{const f=c==='w'?'#fff':'#000';return '<g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6M20 8h5" stroke-linejoin="miter"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" fill="'+f+'" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M12.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-2.5-7.5-12-10.5-16-4-3 6 6 10.5 6 10.5v7" fill="'+f+'"/>'+(c==='w'?'<path d="M12.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0"/>':'<path d="M32 29.5s8.5-4 6.03-9.65C34.15 14 25 18 22.5 24.5v2.1-2.1C20 18 10.85 14 6.97 19.85 4.5 25.5 13 29.5 13 29.5" stroke="#fff"/><path d="M12.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0" stroke="#fff"/>')+'</g>'},
+q:c=>{const f=c==='w'?'#fff':'#000';return '<g fill="'+f+'" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM24.5 7.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM41 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM16 8.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM33 9a2 2 0 1 1-4 0 2 2 0 1 1 4 0z"/><path d="M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14l2 12z" stroke-linecap="butt"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z" stroke-linecap="butt"/><path d="M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0" fill="none" stroke="'+(c==='w'?'#000':'#fff')+'"/></g>'},
+r:c=>c==='w'?'<g fill="#fff" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5" stroke-linecap="butt"/><path d="M34 14l-3 3H14l-3-3"/><path d="M31 17v12.5H14V17" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M31 29.5l1.5 2.5h-20l1.5-2.5"/><path d="M11 14h23" fill="none" stroke-linejoin="miter"/></g>':'<g fill="#000" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12.5 32l1.5-2.5h17l1.5 2.5h-20zM12 36v-4h21v4H12z" stroke-linecap="butt"/><path d="M14 29.5v-13h17v13H14z" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M14 16.5L11 14h23l-3 2.5H14zM11 14V9h4v2h5V9h5v2h5V9h4v5H11z" stroke-linecap="butt"/><path d="M12 35.5h21M13 31.5h19M14 29.5h17M14 16.5h17M11 14h23" fill="none" stroke="#fff" stroke-width="1" stroke-linejoin="miter"/></g>',
+b:c=>{const f=c==='w'?'#fff':'#000',l=c==='w'?'#000':'#fff';return '<g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g fill="'+f+'" stroke-linecap="butt"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><path d="M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z"/></g><path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5" stroke="'+l+'" stroke-linejoin="miter"/></g>'},
+n:c=>{const f=c==='w'?'#fff':'#000';return '<g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21" fill="'+f+'"/><path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3" fill="'+f+'"/><path d="M9.5 25.5a.5.5 0 1 1-1 0 .5.5 0 1 1 1 0z" fill="'+(c==='w'?'#000':'#fff')+'" stroke="'+(c==='w'?'#000':'#fff')+'"/><path d="M15 15.5a.5 1.5 0 1 1-1 0 .5 1.5 0 1 1 1 0z" transform="matrix(.866 .5 -.5 .866 9.693 -5.173)" fill="'+(c==='w'?'#000':'#fff')+'" stroke="'+(c==='w'?'#000':'#fff')+'"/>'+(c==='b'?'<path d="M24.55 10.4l-.45 1.45.5.15c3.15 1 5.65 2.49 7.9 6.75S35.75 29.06 35.25 39l-.05.5h2.25l.05-.5c.5-10.06-.88-16.85-3.25-21.34-2.37-4.49-5.79-6.64-9.19-7.16l-.51-.1z" fill="#fff" stroke="none"/>':'')+'</g>'},
+p:c=>'<path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03C15.41 27.09 11 31.58 11 39.5h23c0-7.92-4.41-12.41-7.41-13.47C28.06 24.84 29 23.03 29 21c0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="'+(c==='w'?'#fff':'#000')+'" stroke="#000" stroke-width="1.5" stroke-linecap="round"/>'
+};
+const pieceSvg=(t,c)=>'<svg viewBox="0 0 45 45" xmlns="http://www.w3.org/2000/svg">'+PW[t](c)+'</svg>';
+let eng=null,engOK=false,handler=null,chain=Promise.resolve();
+let hist=[],view=-1;
+let cur=null,g=null,start='',me='w',sel=null,last=null,busy=false,over=false,base=null,basePromise=null,log=[],behind=0,behindAt=null,token=0;
+
+function bootEngine(){
+  const urls=['lib/stockfish.js','https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js','https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js'];
+  const tryOne=i=>{
+    if(i>=urls.length){setStatus('The engine could not load in this browser, so play is unavailable.',false);return}
+    let w;try{w=urls[i].startsWith('lib/')?new Worker(urls[i]):new Worker(URL.createObjectURL(new Blob(["importScripts('"+urls[i]+"')"],{type:'application/javascript'})))}catch(e){return tryOne(i+1)}
+    const t=setTimeout(()=>{w.terminate();tryOne(i+1)},20000);
+    w.onerror=()=>{clearTimeout(t);w.terminate();tryOne(i+1)};
+    w.onmessage=e=>{const line=typeof e.data==='string'?e.data:'';
+      if(line==='uciok'){clearTimeout(t);eng=w;engOK=true;w.postMessage('setoption name Hash value 32');w.postMessage('isready');if(cur&&!$('train').hidden)load(S.indexOf(cur))}
+      if(handler)handler(line)};
+    w.postMessage('uci');
+  };tryOne(0);
+}
+function analyse(fen,ms){
+  const p=chain.then(()=>new Promise(res=>{let score=0,mate=null,best=null;
+    handler=line=>{
+      if(line.startsWith('info')&&line.includes(' score ')){const m=line.match(/score (cp|mate) (-?\d+)/);
+        if(m){if(m[1]==='cp'){score=+m[2]/100;mate=null}else{mate=+m[2];score=mate>0?99:-99}}}
+      if(line.startsWith('bestmove')){handler=null;best=line.split(' ')[1];res({best,score,mate})}};
+    eng.postMessage('position fen '+fen);eng.postMessage('go movetime '+ms)}));
+  chain=p.catch(()=>{});return p;
+}
+const flipR=r=>({score:-r.score,mate:r.mate==null?null:-r.mate,best:r.best});
+function fmt(r){if(r.won)return 'Checkmate';if(r.mate!=null)return r.mate>0?'You mate in '+r.mate:(r.mate===0?'Mate':'You get mated in '+(-r.mate));
+  const v=r.score;return (v>0?'+':'')+v.toFixed(1)+(v>=1.5?' (you are winning)':v>=0.6?' (you are better)':v<=-1.5?' (you are losing)':v<=-0.6?' (you are worse)':' (about equal)')}
+const cls=r=>r.score<=-0.6?'neg':r.score>=0.6?'pos':'';
+function uciSan(fen,u){if(!u||u==='(none)')return '—';const c=new Chess(fen);const m=c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});return m?m.san:u}
+function setStatus(t,b){$('status').textContent=t;$('dot').classList.toggle('busy',!!b)}
+
+function render(){
+  const b=$('board'),rows=me==='w'?[8,7,6,5,4,3,2,1]:[1,2,3,4,5,6,7,8],files=me==='w'?'abcdefgh':'hgfedcba';
+  const rev=over&&cur,P=rev?new Chess(view<0?start:hist[view].fen):g,L=rev?(view<0?null:hist[view]):last;
+  const tg=sel&&!rev?g.moves({square:sel,verbose:true}).map(m=>m.to):[];
+  let ck=null;if(P.in_check())for(const f of 'abcdefgh')for(let r=1;r<9;r++){const p=P.get(f+r);if(p&&p.type==='k'&&p.color===P.turn())ck=f+r}
+  let h='';rows.forEach((r,ri)=>{[...files].forEach((f,fi)=>{const s=f+r,p=P.get(s),light=('abcdefgh'.indexOf(f)+r)%2===1;
+    let c='sq '+(light?'l':'d');if(L&&(s===L.from||s===L.to))c+=' last';if(s===sel)c+=' sel';if(tg.includes(s))c+=' tgt'+(p?' cap':'');if(s===ck)c+=' chk';
+    h+='<button class="'+c+'" data-s="'+s+'" aria-label="'+s+(p?' '+(p.color==='w'?'white':'black')+' '+p.type:'')+'">'+
+      (ri===7?'<span class="co f">'+f+'</span>':'')+(fi===7?'<span class="co r">'+r+'</span>':'')+
+      (p?'<span class="pc">'+pieceSvg(p.type,p.color)+'</span>':'')+'</button>'})});
+  b.innerHTML=h;
+}
+function list(){
+  let h='';S.forEach((s,i)=>{if(!s.ok||s.c!==cat)return;
+    h+='<button class="it" data-i="'+i+'" aria-current="'+(s===cur)+'"><b>'+esc(s.name)+'</b><span>Play as '+(s.side==='w'?'White':'Black')+'</span></button>'});
+  $('list').innerHTML=h;
+}
+function load(i){
+  token++;cur=S[i];g=new Chess(cur.start);basePromise=null;
+  hist=[];view=-1;$('rv').hidden=true;
+  start=g.fen();me=cur.side;sel=null;last=null;over=false;log=[];behind=0;behindAt=null;base=null;busy=false;
+  $('deb').hidden=true;$('deb').innerHTML='';$('brief').textContent=cur.brief;list();render();
+  if(!engOK){setStatus('Loading engine…',true);return}
+  if(g.turn()===me){basePromise=analyse(start,1200).then(r=>{base=r});setStatus('Your move',false)}
+  else engineMove(null,token);
+}
+async function engineMove(r,tk){
+  busy=true;setStatus('Opponent thinking…',true);
+  if(!r)r=await analyse(g.fen(),1500);if(tk!==token)return;
+  const u=r.best;if(u&&u!=='(none)'){const m=g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});if(m){last=m;hist.push({san:m.san,from:m.from,to:m.to,fen:g.fen(),me:false})}}
+  render();busy=false;
+  if(g.game_over())return finish('end');
+  if(base==null&&!basePromise){basePromise=analyse(g.fen(),1200).then(x=>{base=x})}
+  setStatus('Your move',false);
+}
+async function userMove(from,to){
+  const before=g.fen(),m=g.move({from,to,promotion:'q'});if(!m)return;
+  last=m;sel=null;const hi={san:m.san,from:m.from,to:m.to,fen:g.fen(),before,me:true};hist.push(hi);render();const tk=token;
+  if(g.game_over()){const ev=g.in_checkmate()?{score:99,mate:0,won:true}:{score:0,mate:null};hi.e={san:m.san,before,ev,prev:log.length?log[log.length-1].ev:base,hi};log.push(hi.e);return finish('end')}
+  busy=true;setStatus('Opponent thinking…',true);
+  if(basePromise)await basePromise;
+  const r=await analyse(g.fen(),cur.fen?1200:1500);if(tk!==token)return;
+  const ev=flipR(r),entry={san:m.san,before,ev,prev:log.length?log[log.length-1].ev:base,hi};hi.e=entry;log.push(entry);
+  const thr=Math.min(base?base.score:0,0)-1.5;
+  if(ev.score<=thr){if(!behindAt)behindAt=entry;behind++}else{behind=0;behindAt=null}
+  if(behind>=4)return finish('stopped');
+  if(log.length>=70)return finish('long');
+  engineMove(r,tk);
+}
+const canMove=()=>!busy&&!over&&engOK&&g&&g.turn()===me;
+const legal=(a,b)=>g.moves({square:a,verbose:true}).some(m=>m.to===b);
+let drag=null;
+function sqAt(x,y){const el=document.elementFromPoint(x,y);const t=el&&el.closest&&el.closest('.sq');return t?t.dataset.s:null}
+$('board').addEventListener('pointerdown',e=>{
+  const t=e.target.closest('.sq');if(!t||!canMove())return;const s=t.dataset.s,p=g.get(s);
+  if(sel&&sel!==s&&legal(sel,s)){e.preventDefault();return userMove(sel,s)}
+  if(p&&p.color===me){e.preventDefault();const was=sel===s;sel=s;render();
+    const sz=$('board').clientWidth/8,gh=document.createElement('div');gh.className='ghost';gh.style.setProperty('--sz',sz+'px');
+    gh.innerHTML=pieceSvg(p.type,p.color);gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px';
+    drag={from:s,gh,was,moved:false};
+  }else{sel=null;render()}
+});
+window.addEventListener('pointermove',e=>{if(!drag)return;
+  if(!drag.moved){drag.moved=true;document.body.appendChild(drag.gh);const pc=$('board').querySelector('[data-s="'+drag.from+'"] .pc');if(pc)pc.classList.add('drag')}
+  drag.gh.style.left=e.clientX+'px';drag.gh.style.top=e.clientY+'px'});
+window.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;d.gh.remove();
+  if(d.moved){const to=sqAt(e.clientX,e.clientY);if(to&&to!==d.from&&legal(d.from,to))return userMove(d.from,to);render()}
+  else if(d.was){sel=null;render()}});
+$('board').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target.closest('.sq');if(!t||!canMove())return;e.preventDefault();
+  const s=t.dataset.s,p=g.get(s);if(sel&&legal(sel,s))return userMove(sel,s);sel=p&&p.color===me?s:null;render()});
+$('list').addEventListener('click',e=>{const t=e.target.closest('.it');if(t)load(+t.dataset.i)});
+$('restart').addEventListener('click',()=>load(S.indexOf(cur)));
+$('review').addEventListener('click',()=>{if(!over&&cur&&engOK)finish('manual')});
+$('fen').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(g.fen());setStatus('FEN copied',false)}catch(e){setStatus(g.fen(),false)}});
+
+async function finish(why){
+  over=true;token++;const tk=token;busy=false;sel=null;const d=$('deb');d.hidden=false;
+  let head;
+  if(why==='stopped')head='Stopped: you have been clearly worse for 3 moves.';
+  else if(g.in_checkmate())head=g.turn()===me?'Checkmate. You lost.':'Checkmate. You won.';
+  else if(g.in_draw()||g.in_stalemate()||g.in_threefold_repetition())head='Draw.';
+  else if(why==='long')head='Game paused after 70 moves.';else head='Game ended for review.';
+  setStatus(head,false);
+  d.innerHTML='<p class="big">'+esc(head)+'</p><p id="tp">Working out the turning point…</p><h3>The idea</h3><p>'+esc(cur.lesson)+'</p><h3>Step through the game</h3><p class="note" style="margin:0">Use the arrows under the board, your arrow keys, or tap a move.</p><div id="ml" class="ml"></div>'+
+    '<h3>Verdict on '+esc(cur.kl)+'</h3><p id="kv">Calculating…</p>';
+  $('rv').hidden=false;view=hist.length-1;show();
+  let worst=behindAt;
+  if(!worst&&log.length){let drop=-1;log.forEach(x=>{const p=x.prev||{score:0};const dd=p.score-x.ev.score;if(dd>drop){drop=dd;worst=x}});if(drop<0.5)worst=null}
+  if(worst){const best=uciSan(worst.before,(await analyse(worst.before,1500)).best);if(tk!==token)return;
+    const pv=worst.prev?fmt(worst.prev):'?';
+    $('tp').innerHTML='Turning point: <b>'+esc(worst.san)+'</b>. The evaluation went from <span class="'+(worst.prev?cls(worst.prev):'')+'">'+esc(pv)+'</span> to <span class="'+cls(worst.ev)+'">'+esc(fmt(worst.ev))+'</span>. The engine preferred <b>'+esc(best)+'</b>. <button class="lnk" data-go="'+hist.indexOf(worst.hi)+'">Go to this move</button>';
+  }else $('tp').textContent='No big slip: none of your moves cost more than half a pawn.';
+  const c=new Chess(start);const km=c.move(cur.key);
+  if(!km){$('kv').textContent='Not legal in the starting position.';return}
+  const top=await analyse(start,2000);if(tk!==token)return;
+  const kr=flipR(await analyse(c.fen(),2000));if(tk!==token)return;
+  const tr={score:top.score,mate:top.mate};
+  $('kv').innerHTML='After <b>'+esc(km.san)+'</b> in the starting position: <span class="'+cls(kr)+'">'+esc(fmt(kr))+'</span>. The engine\'s own choice there, <b>'+esc(uciSan(start,top.best))+'</b>, scores <span class="'+cls(tr)+'">'+esc(fmt(tr))+'</span>.';
+  for(const hi of hist){if(!hi.me||hi.pre)continue;const r=await analyse(hi.before,700);if(tk!==token)return;hi.pre=r;hi.best=uciSan(hi.before,r.best);show()}
+}
+const clampV=r=>r.won?10:r.mate!=null?(r.mate>0?10:-10):Math.max(-10,Math.min(10,r.score));
+function st(r){if(r.won)return 'you have delivered checkmate';if(r.mate!=null)return r.mate>0?'you have a forced mate in '+r.mate:'you are getting mated in '+(-r.mate);const v=r.score;
+  return v>=3?'you are winning':v>=1.2?'you are clearly better':v>=0.4?'you are slightly better':v>-0.4?'the position is about equal':v>-1.2?'you are slightly worse':v>-3?'you are clearly worse':'you are losing'}
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const onlyKP=fen=>!/[qrbnQRBN]/.test(fen.split(' ')[0]);
+function grade(hi){const B=hi.pre||hi.e&&hi.e.prev;if(!B||!hi.e)return null;const A=hi.e.ev,loss=clampV(B)-clampV(A);
+  if(A.won||hi.best===hi.san||loss<=0.1)return {t:hi.best===hi.san||A.won?'Best move':'Excellent',c:'best',m:'',loss,B,A};
+  if(clampV(B)>=5&&clampV(A)>=5)return {t:'Good move',c:'good',m:'',loss,B,A};
+  if(loss<0.3)return {t:'Good move',c:'good',m:'',loss,B,A};
+  if(loss<0.9)return {t:'Inaccuracy',c:'inacc',m:'?!',loss,B,A};
+  if(loss<2)return {t:'Mistake',c:'mist',m:'?',loss,B,A};
+  return {t:'Blunder',c:'blun',m:'??',loss,B,A}}
+function num(i){const sp=start.split(' '),n=+sp[5],bt=sp[1]==='b';const k=i+(bt?1:0);return {n:n+Math.floor(k/2),w:k%2===0}}
+function keySan(){const m=new Chess(start).move(cur.key);return m?m.san:null}
+function words(i){
+  if(i<0)return '<span class="tag ok">Start</span>'+esc(cur.brief)+(base?'<div class="ev">Engine evaluation: '+esc(fmt(base))+'</div>':'');
+  const hi=hist[i],nm=num(i),lab=nm.n+(nm.w?'. ':'… ')+hi.san;
+  if(!hi.me){let prevE=null;for(let j=i-1;j>=0;j--)if(hist[j].me&&hist[j].e){prevE=hist[j].e.ev;break}if(!prevE)prevE=base;
+    let t='<span class="tag opp">Opponent</span><b>'+esc(lab)+'</b>. The engine\'s best reply.';
+    if(hi.san.includes('+'))t+=' It gives check.';
+    if(onlyKP(hi.fen)&&!onlyKP(i?hist[i-1].fen:start))t+=' It trades down into a pure king-and-pawn ending.';
+    if(prevE)t+=' Now '+st(prevE)+'.';return t}
+  const gr=grade(hi);if(!gr)return '<b>'+esc(lab)+'</b>. Analysing this move…';
+  let t='<span class="tag '+gr.c+'">'+gr.t+'</span><b>'+esc(lab)+'</b>. ';
+  const sb=st(gr.B),sa=st(gr.A);
+  t+=sb===sa?cap(sa)+'.':'Before this move '+sb+'; after it '+sa+'.';
+  if(hi.best&&hi.best!==hi.san&&gr.loss>=0.3)t+=' Stronger was <b>'+esc(hi.best)+'</b>, which kept the evaluation at '+esc(fmt(gr.B))+'.';
+  else if(hi.best===hi.san)t+=' This was the engine\'s first choice.';
+  if(onlyKP(hi.fen)&&!onlyKP(hi.before))t+=' You traded into a pure king-and-pawn ending, where there is no going back and every tempo counts.';
+  if(i===hist.findIndex(x=>x.me)&&hi.san===keySan())t+=' This is the key decision the position is about; see the verdict below.';
+  if(hi.san.includes('+'))t+=' It gives check.';
+  t+='<div class="ev">Evaluation: '+esc(fmt(gr.B))+' &rarr; '+esc(fmt(gr.A))+'</div>';return t}
+function show(){if(!over||!cur)return;render();$('desc').innerHTML=words(view);
+  $('nf').disabled=$('np').disabled=view<0;$('nn').disabled=$('nl').disabled=view>=hist.length-1;
+  const ml=$('ml');if(ml)ml.innerHTML=hist.map((hi,i)=>{const nm=num(i),gr=hi.me?grade(hi):null;
+    return '<button data-v="'+i+'" class="'+(i===view?'on':'')+'">'+(nm.w||i===0?nm.n+(nm.w?'. ':'… '):'')+esc(hi.san)+(gr&&gr.m?'<span class="mk '+gr.c+'">'+gr.m+'</span>':'')+'</button>'}).join('');}
+const go=v=>{if(!over)return;view=Math.max(-1,Math.min(hist.length-1,v));show()};
+$('nf').addEventListener('click',()=>go(-1));$('np').addEventListener('click',()=>go(view-1));
+$('nn').addEventListener('click',()=>go(view+1));$('nl').addEventListener('click',()=>go(hist.length-1));
+$('deb').addEventListener('click',e=>{const b=e.target.closest('[data-v],[data-go]');if(!b)return;const v=b.dataset.v!=null?+b.dataset.v:+b.dataset.go;if(v>=0||b.dataset.v!=null)go(v)});
+document.addEventListener('keydown',e=>{if(!over||$('train').hidden||(e.target.closest&&e.target.closest('input,textarea')))return;
+  if(e.key==='ArrowLeft'){e.preventDefault();go(view-1)}else if(e.key==='ArrowRight'){e.preventDefault();go(view+1)}
+  else if(e.key==='Home'){go(-1)}else if(e.key==='End'){go(hist.length-1)}});
+let cat=null;
+S.forEach(s=>{const c=new Chess();let ok=true;if(s.fen)ok=c.load(s.fen);else for(const m of s.moves.split(' '))if(!c.move(m)){ok=false;break}s.ok=ok;s.start=c.fen()});
+function mini(s){const c=new Chess(s.start),fl=s.side==='b';let h='<div class="mini" aria-hidden="true">';
+  for(let ri=0;ri<8;ri++)for(let fi=0;fi<8;fi++){const r=fl?ri+1:8-ri,f='abcdefgh'[fl?7-fi:fi],p=c.get(f+r);
+    h+='<i class="'+(('abcdefgh'.indexOf(f)+r)%2?'l':'d')+'">'+(p?pieceSvg(p.type,p.color):'')+'</i>'}
+  return h+'</div>'}
+$('cards').innerHTML=C.map(k=>{const ss=S.filter(s=>s.c===k.id&&s.ok);if(!ss.length)return '';
+  return '<button class="card" data-c="'+k.id+'">'+mini(ss[0])+'<div class="cb"><b>'+esc(k.name)+'</b><span>'+esc(k.d)+'</span><em>'+esc(k.side)+' &middot; '+ss.length+' positions</em></div></button>'}).join('');
+function route(){const id=location.hash.slice(1),k=C.find(x=>x.id===id);
+  if(!k){token++;cat=null;cur=null;$('home').hidden=false;$('train').hidden=true;return}
+  cat=k.id;$('home').hidden=true;$('train').hidden=false;$('ttl').textContent=k.name;$('tsub').textContent=k.d;
+  const i=S.findIndex(s=>s.c===cat&&s.ok);window.scrollTo(0,0);if(i>=0)load(i)}
+$('cards').addEventListener('click',e=>{const t=e.target.closest('.card');if(t)location.hash=t.dataset.c});
+$('back').addEventListener('click',()=>{location.hash='';route()});
+window.addEventListener('hashchange',route);
+route();bootEngine();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
