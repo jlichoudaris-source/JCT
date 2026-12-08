@@ -164,24 +164,24 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <script>
 {
 const S=[
- {c:'rook-endings',g:'Rook endings',name:'Rooks face off on the d-file',side:'w',fen:'3r4/4kp1p/6p1/p7/8/4P1P1/3RKP1P/8 w - - 0 1',
-  brief:'You are White, to move. Material is level. Play it out.',key:'Rxd8',kl:'trading rooks with Rxd8',
-  lesson:'Black\'s a-pawn is a distant (outside) passed pawn. In a rook ending your rook can sit behind it and hold. In the king-and-pawn ending your king has to run off to stop it, and Black\'s king eats your kingside. Keep the rooks on, and don\'t let Black force the trade with ...Rxd2+ either.'},
- {c:'rook-endings',g:'Rook endings',name:'Same position, other side',side:'b',fen:'3r4/4kp1p/6p1/p7/8/4P1P1/3RKP1P/8 b - - 0 1',
-  brief:'You are Black, to move. Material is level. Play it out.',key:'Rxd2+',kl:'trading rooks with ...Rxd2+',
-  lesson:'Here the trade is your friend: the outside a-passer drags White\'s king away. The skill is the same, though: before any trade into a pawn ending, count whose king gets there first and who has the decoy pawn.'},
- {c:'rook-endings',g:'Rook endings',name:'The active black king',side:'w',fen:'8/p4p1p/1p4p1/4k3/3r4/1P4P1/P4P1P/3RK3 w - - 0 1',
-  brief:'You are White, to move. Pawns are symmetrical. Play it out.',key:'Rxd4',kl:'trading rooks with Rxd4',
-  lesson:'With symmetrical pawns the pawn ending comes down to king activity and spare tempi. After Rxd4 Kxd4 Black\'s king is in the centre and yours is on the back rank, so it gets to your pawns first. Rooks soak up king activity; take them off and every tempo counts.'},
+ {c:'rook-endings',g:'Rook endings',name:'Outside passer: trade the rooks',side:'w',fen:'8/3rkp1p/4p1p1/8/P7/6P1/4KP1P/3R4 w - - 0 1',
+  brief:'You are White, to move. Material is level, but only you have a pawn on the queenside. Play it out and win.',key:'Rxd7+',kl:'trading rooks with Rxd7+',
+  lesson:'Your a-pawn is an outside passed pawn. After 1.Rxd7+ Kxd7 2.Kd3 your king comes to the centre, the a-pawn drags Black\'s king over to the queenside, and your king then eats the kingside pawns. Keep the rooks on (Ra1, g4 and so on) and Black\'s rook just sits in front of or behind the a-pawn: you are only slightly better.'},
+ {c:'rook-endings',g:'Rook endings',name:'Same idea, Black side',side:'b',fen:'3r4/4kp1p/6p1/p7/8/4P1P1/3RKP1P/8 b - - 0 1',
+  brief:'You are Black, to move. Material is level, but only you have a pawn on the queenside. Play it out and win.',key:'Rxd2+',kl:'trading rooks with ...Rxd2+',
+  lesson:'The a-pawn is your outside passer. After 1...Rxd2+ 2.Kxd2 Kd6 your king heads for the centre, White\'s king has to chase the a-pawn, and yours collects the kingside. Without the trade White\'s rook holds comfortably. Before any trade into a pawn ending, count whose king gets there first and who has the decoy pawn.'},
+ {c:'rook-endings',g:'Rook endings',name:'The active king: trade the rooks',side:'b',fen:'8/p4p1p/1p4p1/4k3/3r4/1P4P1/P4P1P/3RK3 b - - 0 1',
+  brief:'You are Black, to move. The pawns are symmetrical, but your king is on e5 and White\'s is still on e1. Play it out and win.',key:'Rxd1+',kl:'trading rooks with ...Rxd1+',
+  lesson:'With symmetrical pawns a pawn ending comes down to king activity. After 1...Rxd1+ 2.Kxd1 Kd4 your king is already in White\'s half and reaches the pawns first (...Ke4-f3 against the kingside, or ...Kc3-b2 against the queenside). Keep the rooks on and White\'s rook soaks up your king\'s activity: the position is about equal.'},
  {c:'taimanov',g:'Taimanov: when to play ...d5',name:'English Attack, after 8.O-O-O',side:'b',moves:'e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nc6 Nc3 Qc7 Be3 a6 Qd2 Nf6 O-O-O',
   brief:'You are Black, to move. Is ...d5 on yet? Play your move and keep going.',key:'d5',kl:'...d5 right now',
   lesson:'...d5 is Black\'s main freeing break in the Taimanov. It works when e4 is short of support, when it opens lines towards a king (especially after O-O-O), and when you aren\'t behind in development. It fails when exd5 or e5 leaves you with an isolated pawn or a gap on d6 that White can occupy.'},
- {c:'taimanov',g:'Taimanov: when to play ...d5',name:'After ...Nc4 and Bxc4',side:'b',moves:'e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nc6 Nc3 Qc7 Be3 a6 Qd2 Nf6 O-O-O Bb4 f3 Na5 Nb3 Nc4 Bxc4 Qxc4 Kb1',
-  brief:'You are Black, to move. White\'s light-squared bishop is gone. Is ...d5 on now?',key:'d5',kl:'...d5 right now',
-  lesson:'Compare this with the 8.O-O-O position. Once White\'s light-squared bishop has been traded, e4 loses a defender and ...d5 often comes with more force. Check what changed: who controls d5, and whether the queen on c4 helps.'},
+ {c:'taimanov',g:'Taimanov: when to play ...d5',name:'6.f4: after Nxc6 bxc6 and Bd3',side:'b',moves:'e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nc6 Nc3 Qc7 f4 a6 Nxc6 bxc6 Bd3',
+  brief:'You are Black, to move. White has played f4 and swapped on c6. Is ...d5 on now?',key:'d5',kl:'...d5 right now',
+  lesson:'Compare this with the English Attack position. After Nxc6 bxc6 your c6 pawn backs up d5, and there is no white knight on d4 to jump into b5 or e6. f4 has also cost White a tempo for development. That is when ...d5 is right: it claims the centre, and if White pushes e5 your knight comes to e7 and f5.'},
  {c:'taimanov',g:'Taimanov: when to play ...d5',name:'Early: 6.Be3, no ...a6 yet',side:'b',moves:'e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nc6 Nc3 Qc7 Be3',
   brief:'You are Black, to move. Tempting to strike in the centre at once?',key:'d5',kl:'...d5 right now',
-  lesson:'An immediate break before ...a6 and ...Nf6 can run into Nxc6 and Bb5 ideas, or exd5 with pins along the e-file. Get your development done first, then look at ...d5 again.'},
+  lesson:'Without ...a6 the b5 square is open. After 6...d5? 7.Ndb5! the knight hits your queen and the d6 square, the queen has to move, and exd5 follows: Black is close to lost. Get ...a6 and ...Nf6 in first, then look at ...d5 again.'},
  {c:'catalan',name:'Open Catalan: winning back c4',side:'w',moves:'d4 Nf6 c4 e6 g3 d5 Bg2 dxc4 Nf3 Be7 O-O O-O',
   brief:'You are White, to move. Black has taken on c4. Play it out.',key:'Qc2',kl:'Qc2, going after the c4 pawn',
   lesson:'In the Open Catalan White usually gives the c4 pawn back to Black only for a moment. Qc2 (or Qa4+) wins it back while the g2 bishop keeps pressing on the long diagonal. If you drift, Black gets time for ...b5 and keeps the pawn.'},
@@ -200,28 +200,28 @@ const S=[
  {c:'colle',name:'Colle-Zukertort: the e5 outpost',side:'w',moves:'d4 d5 Nf3 Nf6 e3 e6 Bd3 c5 b3 Nc6 O-O Bd6 Bb2 O-O Nbd2 Qe7',
   brief:'You are White, to move. The b2 bishop and d3 bishop are aimed at the kingside.',key:'Ne5',kl:'Ne5 right now',
   lesson:'In the Zukertort the knight jumps to e5 and f4 often follows, building a kingside attack backed by the two long-range bishops. Black\'s counter is usually ...cxd4 and pressure on the e5 knight; check whether e5 stays secure.'},
- {c:'caro-kann',name:'Advance: the ...c5 break',side:'b',moves:'e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2',
-  brief:'You are Black, to move. White has a quiet Short-system setup.',key:'c5',kl:'...c5 right now',
-  lesson:'Against the Advance, Black\'s key lever is ...c5 hitting d4, the base of White\'s chain. Spending an extra tempo on ...c6-c5 is fine because the light-squared bishop is already outside the chain on f5.'},
+ {c:'caro-kann',name:'Advance: ...c5 after ...Ne7',side:'b',moves:'e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 Ne7 O-O',
+  brief:'You are Black, to move. White has a quiet Short-system setup and has castled.',key:'c5',kl:'...c5 right now',
+  lesson:'Against the Advance, Black\'s key lever is ...c5 hitting d4, the base of White\'s chain. Spending a second tempo on the c-pawn is fine because the light-squared bishop is already outside the chain on f5, and the knight on e7 can come to c6 to pile up on d4.'},
  {c:'caro-kann',name:'Advance: after 6.Be3',side:'b',moves:'e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 Be3',
   brief:'You are Black, to move. White supports d4 with Be3.',key:'cxd4',kl:'...cxd4 right now',
   lesson:'Once White props d4 up with Be3, resolving the tension with ...cxd4 and developing with ...Ne7-c6 or ...Nc6 is the standard way to fight for e5 and d4. Delaying can let White play c3 or dxc5 on their terms.'},
  {c:'caro-kann',name:'Exchange: Qb3 hits b7',side:'b',moves:'e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6 Bf4 Bg4 Qb3',
   brief:'You are Black, to move. White\'s queen is attacking b7.',key:'Qd7',kl:'...Qd7, defending b7',
-  lesson:'In the Exchange Caro, Qb3 is White\'s typical answer to ...Bg4. Grabbing or ignoring is a calculation; ...Qd7 (or ...Na5) keeps the structure. Watch out for ...Qd7 leaving the c-file and e7 less covered.'},
- {c:'minor-endings',name:'1 Easy: the outside passed pawn',side:'w',fen:'3r4/8/4k3/p2b3p/7P/4KBP1/8/3R4 w - - 0 1',
-  brief:'You are White, to move. Material is level (rook, bishop and two pawns each). Everything on d5 can be swapped off. Play it out.',key:'Rxd5',kl:'Rxd5, starting the full trade-off',
-  lesson:'Trading bishops is fine (1.Bxd5+ Rxd5), but keep the rooks with 2.Rc1. If all the pieces come off, Black\'s a-pawn is an outside passed pawn: it drags your king to the a-file while Black\'s king eats g3 and h4. With rooks on, your rook gets behind the pawn and the position holds.'},
- {c:'minor-endings',name:'2 Medium: the pawn breakthrough',side:'b',fen:'6r1/ppp5/7k/PPP5/4b3/8/3R2B1/7K b - - 0 1',
-  brief:'You are Black, to move. Material is level and the bishops can be traded with check. Is the pawn ending safe?',key:'Bxg2+',kl:'...Bxg2+, starting the full trade-off',
-  lesson:'After ...Bxg2+ Rxg2 Rxg2 Kxg2 White wins with the breakthrough b6!: ...axb6 c6! bxc6 a6, or ...cxb6 a6! bxa6 c6, and a pawn queens while your king is stuck on the kingside. Play 1...b6! first. After 2.cxb6 cxb6 3.axb6 axb6 the breakthrough is gone and even the full trade-off is a dead draw.'},
- {c:'minor-endings',name:'3 Medium-hard: the active king',side:'w',fen:'5r2/7p/4k3/3p1n2/3P4/3K2N1/7P/5R2 w - - 0 1',
-  brief:'You are White, to move. The pawns are perfectly symmetrical and everything can be swapped on f5. Play it out.',key:'Rxf5',kl:'Rxf5, starting the full trade-off',
-  lesson:'The symmetry is an illusion. After the trades Black\'s king lands on f5 (5th rank) while yours is on d3 (3rd rank). Black attacks h2 and d4 in turn (...Kg4, ...Kf4, ...Ke4, ...Kxd4) and you can\'t cover both. Take the knight with 1.Nxf5 Rxf5, then keep the rooks with 2.Re1+.'}
+  lesson:'In the Exchange Caro, Qb3 is White\'s standard answer to ...Bg4, hitting b7. ...Qd7 is the main reply: it guards b7, keeps the structure, and after ...e6 and ...Bd6 Black is comfortable. ...Na5 also works but sends the knight to the rim, and after Qa4+ the bishop has to retreat to d7.'},
+ {c:'minor-endings',name:'1 Easy: the outside passed pawn',side:'w',fen:'8/5p2/6p1/3bk2p/P1B4P/4K1P1/8/8 w - - 0 1',
+  brief:'You are White, to move. Bishop and three pawns each, but your a-pawn is an outside passer. Play it out and win.',key:'Bxd5',kl:'Bxd5, trading into the pawn ending',
+  lesson:'Once the bishops come off, the a-pawn wins on its own. After 1.Bxd5 Kxd5 2.Kd3 and a4-a5, Black\'s king has to run to the a-file and your king walks into the kingside. Keeping the bishops also wins, but more slowly, because Black\'s bishop can guard the queening square and the kingside at the same time.'},
+ {c:'minor-endings',name:'2 Medium: the breakthrough',side:'w',fen:'4r3/ppp5/8/PPP2k2/4b3/8/6BK/4R3 w - - 0 1',
+  brief:'You are White, to move. Material is level and everything can come off on e4. Is the pawn ending yours? Play it out and win.',key:'Bxe4+',kl:'Bxe4+, trading everything',
+  lesson:'After 1.Bxe4+ Rxe4 2.Rxe4 Kxe4 (1.Rxe4 works too) Black\'s king is too far from the queenside and 3.b6! breaks through: 3...axb6 4.c6! bxc6 5.a6, or 3...cxb6 4.a6! bxa6 5.c6, and a pawn queens. Don\'t push b6 first: with the pieces still on, Black simply takes and most of your advantage is gone.'},
+ {c:'minor-endings',name:'3 Medium: same break, Black side',side:'b',fen:'4r3/6bk/8/4B3/ppp2K2/8/PPP5/4R3 b - - 0 1',
+  brief:'You are Black, to move. Material is level and everything can come off on e5. Play it out and win.',key:'Bxe5+',kl:'...Bxe5+, trading everything',
+  lesson:'Same idea from the other side. After 1...Bxe5+ 2.Rxe5 Rxe5 3.Kxe5 (1...Rxe5 works too) White\'s king is too far away and 3...b3! breaks through: 4.axb3 c3! 5.bxc3 a3, or 4.cxb3 a3! 5.bxa3 c3, and a pawn queens.'}
 ];
 const C=[
- {id:'rook-endings',name:'Rook endings',side:'Both sides',d:'Trade into the pawn ending, or keep the rooks? Get it wrong and a draw becomes a loss.'},
- {id:'minor-endings',name:'Rook + minor piece endings',side:'Both sides',d:'Three positions, easy to medium-hard. Trade down to kings and pawns the wrong way and a draw becomes a loss.'},
+ {id:'rook-endings',name:'Rook endings',side:'Both sides',d:'You have the better pawn ending in hand. Trade the rooks at the right moment and win it.'},
+ {id:'minor-endings',name:'Rook + minor piece endings',side:'Both sides',d:'Three positions, easy to medium. Swap everything off at the right moment and win the king-and-pawn ending.'},
  {id:'taimanov',name:'Taimanov Sicilian',side:'Play as Black',d:'When is the ...d5 break on, and when does it just open lines for White?'},
  {id:'catalan',name:'Catalan',side:'Play as White',d:'Winning back c4 in the Open Catalan and timing the e4 break in the Closed.'},
  {id:'colle',name:'Colle System',side:'Play as White',d:'The e3-e4 break and the Zukertort Ne5 setup: when to pull the trigger.'},
@@ -229,9 +229,9 @@ const C=[
 ];
 const LV={easy:{n:'Easy',elo:800,skill:0,depth:1},medium:{n:'Medium',elo:1200,skill:4,depth:4},hard:{n:'Hard',elo:1600,skill:9,depth:8},max:{n:'Max',elo:0}};
 let diff='medium';try{const d=localStorage.getItem('bct-diff');if(d&&LV[d])diff=d}catch(e){}
-const STARS={'Rooks face off on the d-file':2,'Same position, other side':2,'The active black king':3,'English Attack, after 8.O-O-O':3,'After ...Nc4 and Bxc4':4,'Early: 6.Be3, no ...a6 yet':2,
+const STARS={'Outside passer: trade the rooks':2,'Same idea, Black side':2,'The active king: trade the rooks':3,'English Attack, after 8.O-O-O':3,'6.f4: after Nxc6 bxc6 and Bd3':3,'Early: 6.Be3, no ...a6 yet':2,
  'Open Catalan: winning back c4':2,'Open Catalan: Black holds with ...b5':3,'Closed Catalan: the e4 break':3,'Classical Colle: e4 too soon?':2,'Classical Colle: after dxc5':2,'Colle-Zukertort: the e5 outpost':3,
- 'Advance: the ...c5 break':2,'Advance: after 6.Be3':3,'Exchange: Qb3 hits b7':3,'1 Easy: the outside passed pawn':1,'2 Medium: the pawn breakthrough':2,'3 Medium-hard: the active king':3,'4 Hard: the right king square':4,'5 Very hard: counting tempi':5};
+ 'Advance: ...c5 after ...Ne7':2,'Advance: after 6.Be3':3,'Exchange: Qb3 hits b7':3,'1 Easy: the outside passed pawn':1,'2 Medium: the breakthrough':2,'3 Medium: same break, Black side':2};
 const starStr=n=>'\u2605'.repeat(n)+'\u2606'.repeat(5-n);
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const PW={

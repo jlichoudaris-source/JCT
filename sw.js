@@ -1,6 +1,6 @@
 // Offline cache for Blind Chess Trainer.
 // Bump VERSION whenever you upload a new index.html so phones pick up the change.
-const VERSION = 'trainer-v2';
+const VERSION = 'trainer-v3';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
               'icons/apple-touch-icon.png', 'lib/chess.min.js', 'lib/stockfish.js'];
 
